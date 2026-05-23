@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Үгийн Орчлон — Зохиолын Платформ</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+Mongolian&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0807;
+    --bg2: #110e0c;
+    --bg3: #1a1410;
+    --surface: #1e1814;
+    --surface2: #252019;
+    --accent: #c9903a;
+    --accent2: #e8b96a;
+    --accent3: #f5d49a;
+    --text: #e8ddd0;
+    --text2: #b8a898;
+    --text3: #7a6a5a;
+    --red: #c44a3a;
+    --border: rgba(201,144,58,0.15);
+    --border2: rgba(201,144,58,0.3);
+    --gold-glow: rgba(201,144,58,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(10,8,7,0.98), rgba(10,8,7,0.85));
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .logo-mn {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-shadow: 0 0 30px rgba(201,144,58,0.4);
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    color: var(--accent);
+    background: var(--gold-glow);
+  }
+
+  .nav-btn.fav-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fav-count {
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 10px;
+    font-weight: 700;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .add-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: var(--bg);
+    border: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 9px 20px;
+    border-radius: 2px;
+    transition: all 0.3s;
+    margin-left: 8px;
+    box-shadow: 0 0 20px rgba(201,144,58,0.25);
+  }
+
+  .add-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 25px rgba(201,144,58,0.4);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    height: 340px;
+    margin-top: 70px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 70% 80% at 50% 100%, rgba(201,144,58,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 50%, rgba(196,74,58,0.05) 0%, transparent 60%),
+      linear-gradient(to bottom, var(--bg), var(--bg2) 60%, var(--bg3));
+  }
+
+  .hero-lines {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(201,144,58,0.04) 60px);
+  }
+
+  .hero-content {
+    position: relative;
+    text-align: center;
+    z-index: 1;
+  }
+
+  .hero-tag {
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 7vw, 80px);
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+
+  .hero-title em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .hero-desc {
+    font-size: 18px;
+    color: var(--text2);
+    font-style: italic;
+    max-width: 500px;
+  }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    padding: 20px 50px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-right: 6px;
+  }
+
+  .filter-chip {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-chip:hover, .filter-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 50px 50px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 35px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border2), transparent);
+  }
+
+  .section-count {
+    font-size: 13px;
+    color: var(--text3);
+    letter-spacing: 2px;
+  }
+
+  /* ── STORY GRID ── */
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 28px;
+  }
+
+  .story-card {
+    cursor: pointer;
+    position: relative;
+    group: true;
+    transition: transform 0.3s;
+  }
+
+  .story-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .story-poster {
+    position: relative;
+    aspect-ratio: 2/3;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+
+  .story-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+  }
+
+  .story-card:hover .story-poster img {
+    transform: scale(1.06);
+  }
+
+  .poster-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .poster-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    align-items: flex-end;
+    padding: 14px;
+  }
+
+  .story-card:hover .poster-overlay {
+    opacity: 1;
+  }
+
+  .overlay-read {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+    padding: 5px 12px;
+    border-radius: 2px;
+  }
+
+  .poster-fav {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.6);
+    border: none;
+    color: var(--text3);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+    z-index: 2;
+  }
+
+  .poster-fav:hover, .poster-fav.active {
+    color: #e85555;
+    background: rgba(0,0,0,0.8);
+  }
+
+  .poster-fav.active {
+    color: #e85555;
+  }
+
+  .story-genre-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(201,144,58,0.85);
+    color: var(--bg);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    font-weight: 600;
+    z-index: 2;
+  }
+
+  .story-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .story-author {
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  .story-stars {
+    display: flex;
+    gap: 2px;
+    margin-top: 6px;
+  }
+
+  .star {
+    color: var(--text3);
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .star.filled { color: var(--accent); }
+  .star:hover { color: var(--accent2); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text3);
+  }
+
+  .empty-icon {
+    font-size: 60px;
+    margin-bottom: 20px;
+    opacity: 0.3;
+  }
+
+  .empty-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--text2);
+    margin-bottom: 10px;
+  }
+
+  .empty-sub {
+    font-size: 16px;
+    font-style: italic;
+  }
+
+  /* ── MODAL BACKDROP ── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── ADD STORY MODAL ── */
+  .add-modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(201,144,58,0.05);
+    transform: translateY(20px);
+    transition: transform 0.3s;
+  }
+
+  .modal-backdrop.open .add-modal {
+    transform: translateY(0);
+  }
+
+  .modal-header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .modal-close {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    line-height: 1;
+  }
+
+  .modal-close:hover { color: var(--accent); border-color: var(--accent); }
+
+  .modal-body {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .form-input, .form-select, .form-textarea {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(201,144,58,0.08);
+  }
+
+  .form-select option { background: var(--bg2); }
+
+  .form-textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+
+  .form-textarea.tall { min-height: 220px; }
+
+  .poster-preview {
+    width: 100%;
+    height: 160px;
+    border: 2px dashed var(--border2);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text3);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .poster-preview:hover { border-color: var(--accent); color: var(--accent); }
+
+  .poster-preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .poster-preview .upload-icon { font-size: 28px; }
+
+  #posterFileInput { display: none; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .submit-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: var(--bg);
+    border: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 14px;
+    border-radius: 3px;
+    width: 100%;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(201,144,58,0.25);
+    margin-top: 4px;
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 28px rgba(201,144,58,0.4);
+  }
+
+  /* ── READ MODAL ── */
+  .read-modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    width: 100%;
+    max-width: 900px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+    transform: translateY(20px);
+    transition: transform 0.3s;
+  }
+
+  .modal-backdrop.open .read-modal {
+    transform: translateY(0);
+  }
+
+  .read-hero {
+    position: relative;
+    height: 280px;
+    overflow: hidden;
+  }
+
+  .read-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.5;
+  }
+
+  .read-hero-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    color: var(--accent);
+    opacity: 0.3;
+  }
+
+  .read-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--bg2) 10%, rgba(0,0,0,0.4) 60%, transparent);
+    display: flex;
+    align-items: flex-end;
+    padding: 28px 36px;
+    gap: 20px;
+  }
+
+  .read-poster-thumb {
+    width: 90px;
+    height: 135px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 2px solid var(--border2);
+    flex-shrink: 0;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+  }
+
+  .read-poster-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .read-poster-thumb-placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    color: var(--accent);
+  }
+
+  .read-meta {
+    flex: 1;
+  }
+
+  .read-genre-pill {
+    display: inline-block;
+    background: rgba(201,144,58,0.2);
+    border: 1px solid var(--accent);
+    color: var(--accent2);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+
+  .read-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .read-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 10px;
+  }
+
+  .read-fav-btn {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .read-fav-btn:hover, .read-fav-btn.active {
+    border-color: #e85555;
+    color: #e85555;
+    background: rgba(232,85,85,0.1);
+  }
+
+  .read-stars {
+    display: flex;
+    gap: 4px;
+  }
+
+  .read-star {
+    color: var(--text3);
+    font-size: 20px;
+    cursor: pointer;
+    transition: color 0.15s, transform 0.1s;
+  }
+
+  .read-star.filled { color: var(--accent); }
+  .read-star:hover { color: var(--accent2); transform: scale(1.2); }
+
+  .read-body {
+    padding: 28px 36px 40px;
+  }
+
+  .read-synopsis {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    padding: 18px 22px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 28px;
+  }
+
+  .read-synopsis-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .read-synopsis-text {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text2);
+    font-style: italic;
+  }
+
+  .read-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0;
+    color: var(--text3);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .read-divider::before, .read-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .read-content {
+    font-size: 19px;
+    line-height: 1.9;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .read-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+  }
+
+  .read-close:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── VIEW TABS ── */
+  .view-tabs {
+    display: flex;
+    gap: 0;
+    margin-left: auto;
+  }
+
+  .view-tab {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .view-tab:first-child { border-radius: 3px 0 0 3px; }
+  .view-tab:last-child { border-radius: 0 3px 3px 0; border-left: none; }
+
+  .view-tab.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  /* ── LIST VIEW ── */
+  .story-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .story-list-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    gap: 20px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .story-list-item:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+    transform: translateX(4px);
+  }
+
+  .list-thumb {
+    width: 60px;
+    height: 90px;
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .list-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  .list-thumb-ph {
+    width: 100%;
+    height: 100%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--accent);
+  }
+
+  .list-info { flex: 1; }
+
+  .list-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .list-genre {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .list-synopsis {
+    font-size: 15px;
+    color: var(--text2);
+    font-style: italic;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .list-stars { display: flex; gap: 2px; margin-top: 8px; }
+  .list-star { color: var(--text3); font-size: 13px; cursor: pointer; transition: color 0.15s; }
+  .list-star.filled { color: var(--accent); }
+
+  .list-fav {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 18px;
+    cursor: pointer;
+    align-self: center;
+    transition: color 0.2s;
+  }
+
+  .list-fav.active { color: #e85555; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* ── DECORATIVE CORNER ── */
+  .corner-deco {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 80px;
+    height: 80px;
+    border-right: 2px solid var(--border2);
+    border-bottom: 2px solid var(--border2);
+    pointer-events: none;
+    opacity: 0.3;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    padding: 12px 24px;
+    border-radius: 4px;
+    z-index: 999;
+    transition: transform 0.3s;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── RESP ── */
+  @media (max-width: 600px) {
+    header { padding: 0 16px; }
+    main { padding: 30px 16px; }
+    .filter-bar { padding: 16px; }
+    .story-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .read-hero { height: 200px; }
+    .read-title { font-size: 22px; }
+    .read-body { padding: 20px; }
+    .hero-title { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo" onclick="showPage('home')">
+    <span class="logo-mn">Үгийн Орчлон</span>
+    <span class="logo-sub">Зохиолын Платформ</span>
+  </div>
+  <nav>
+    <button class="nav-btn active" id="navHome" onclick="showPage('home')">Нүүр</button>
+    <button class="nav-btn fav-btn" id="navFav" onclick="showPage('favorites')">
+      ♥ Дуртай
+      <span class="fav-count" id="favCount">0</span>
+    </button>
+    <button class="add-btn" onclick="openAddModal()">+ Зохиол нэмэх</button>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero" id="heroSection">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <div class="hero-tag">✦ Зохиолын Дэлхий ✦</div>
+    <h1 class="hero-title">Үг бол <em>дэлхийг</em><br>бүтээх хүч</h1>
+    <p class="hero-desc">Өөрийн зохиолоо хуваалц, уншигчдын зүрхэнд амь орог</p>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" id="filterBar">
+  <span class="filter-label">Жанр</span>
+  <button class="filter-chip active" onclick="setFilter('all', this)">Бүгд</button>
+  <button class="filter-chip" onclick="setFilter('роман', this)">Роман</button>
+  <button class="filter-chip" onclick="setFilter('богино өгүүллэг', this)">Богино Өгүүллэг</button>
+  <button class="filter-chip" onclick="setFilter('яруу найраг', this)">Яруу Найраг</button>
+  <button class="filter-chip" onclick="setFilter('уран зөгнөл', this)">Уран Зөгнөл</button>
+  <button class="filter-chip" onclick="setFilter('тууль', this)">Тууль</button>
+  <button class="filter-chip" onclick="setFilter('түүхэн', this)">Түүхэн</button>
+  <button class="filter-chip" onclick="setFilter('хайр дурлал', this)">Хайр Дурлал</button>
+  <button class="filter-chip" onclick="setFilter('триллер', this)">Триллер</button>
+  <div class="view-tabs" style="margin-left:auto;">
+    <button class="view-tab active" onclick="setView('grid', this)" title="Grid">⊞</button>
+    <button class="view-tab" onclick="setView('list', this)" title="List">☰</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main id="mainContent">
+  <div class="section-header">
+    <h2 class="section-title" id="pageTitle">Бүх Зохиолууд</h2>
+    <div class="section-line"></div>
+    <span class="section-count" id="storyCount">0 зохиол</span>
+  </div>
+  <div id="storyContainer" class="story-grid"></div>
+</main>
+
+<!-- ADD MODAL -->
+<div class="modal-backdrop" id="addModalBackdrop" onclick="handleBackdropClick(event, 'addModalBackdrop')">
+  <div class="add-modal" id="addModal">
+    <div class="modal-header">
+      <h2 class="modal-title">Шинэ Зохиол Нэмэх</h2>
+      <button class="modal-close" onclick="closeAddModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Постер зураг</label>
+        <div class="poster-preview" onclick="document.getElementById('posterFileInput').click()" id="posterPreview">
+          <span class="upload-icon">🖼</span>
+          <span>Зураг оруулах дарна уу</span>
+        </div>
+        <input type="file" id="posterFileInput" accept="image/*" onchange="handlePosterUpload(event)">
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+          <span style="color:var(--text3);font-size:13px;">эсвэл URL оруулах:</span>
+          <input type="text" class="form-input" id="posterUrlInput" placeholder="https://..." style="flex:1;padding:8px 12px;font-size:14px;" oninput="handlePosterUrl(this.value)">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Зохиолын нэр *</label>
+          <input type="text" class="form-input" id="storyTitle" placeholder="Зохиолын нэрээ бичнэ үү">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Жанр *</label>
+          <select class="form-select" id="storyGenre">
+            <option value="">— Жанр сонгох —</option>
+            <option value="роман">Роман</option>
+            <option value="богино өгүүллэг">Богино Өгүүллэг</option>
+            <option value="яруу найраг">Яруу Найраг</option>
+            <option value="уран зөгнөл">Уран Зөгнөл</option>
+            <option value="тууль">Тууль</option>
+            <option value="түүхэн">Түүхэн</option>
+            <option value="хайр дурлал">Хайр Дурлал</option>
+            <option value="триллер">Триллер</option>
+            <option value="бусад">Бусад</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Товч танилцуулга *</label>
+        <textarea class="form-textarea" id="storySynopsis" placeholder="Зохиолын товч агуулга, үйл явдлын танилцуулга..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Зохиолын эх бичвэр *</label>
+        <textarea class="form-textarea tall" id="storyContent" placeholder="Зохиолоо энд бичнэ үү..."></textarea>
+      </div>
+
+      <button class="submit-btn" onclick="submitStory()">✦ Зохиол Нийтлэх</button>
+    </div>
+  </div>
+</div>
+
+<!-- READ MODAL -->
+<div class="modal-backdrop" id="readModalBackdrop" onclick="handleBackdropClick(event, 'readModalBackdrop')">
+  <div class="read-modal" id="readModal" style="position:relative;">
+    <button class="read-close" onclick="closeReadModal()">×</button>
+    <div class="read-hero" id="readHero"></div>
+    <div class="read-body">
+      <div class="read-synopsis" id="readSynopsisBox">
+        <div class="read-synopsis-label">Үйл явдлын товчлол</div>
+        <div class="read-synopsis-text" id="readSynopsisText"></div>
+      </div>
+      <div class="read-divider">✦ Зохиол ✦</div>
+      <div class="read-content" id="readContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- DECO -->
+<div class="corner-deco"></div>
+
+<script>
+// ── STATE ──
+let stories = JSON.parse(localStorage.getItem('ugiin_orchlon_stories') || '[]');
+let favorites = JSON.parse(localStorage.getItem('ugiin_orchlon_favs') || '[]');
+let ratings = JSON.parse(localStorage.getItem('ugiin_orchlon_ratings') || '{}');
+let currentFilter = 'all';
+let currentView = 'grid';
+let currentPage = 'home';
+let pendingPosterData = null;
+
+// ── SAVE ──
+function save() {
+  localStorage.setItem('ugiin_orchlon_stories', JSON.stringify(stories));
+  localStorage.setItem('ugiin_orchlon_favs', JSON.stringify(favorites));
+  localStorage.setItem('ugiin_orchlon_ratings', JSON.stringify(ratings));
+}
+
+// ── INIT ──
+function init() {
+  updateFavCount();
+  renderStories();
+}
+
+// ── PAGE NAV ──
+function showPage(page) {
+  currentPage = page;
+  document.getElementById('navHome').classList.toggle('active', page === 'home');
+  document.getElementById('navFav').classList.toggle('active', page === 'favorites');
+  const hero = document.getElementById('heroSection');
+  const filterBar = document.getElementById('filterBar');
+  if (page === 'home') {
+    hero.style.display = '';
+    filterBar.style.display = '';
+    document.getElementById('pageTitle').textContent = 'Бүх Зохиолууд';
+    currentFilter = 'all';
+    document.querySelectorAll('.filter-chip').forEach((c,i) => c.classList.toggle('active', i === 0));
+  } else {
+    hero.style.display = 'none';
+    filterBar.style.display = 'none';
+    document.getElementById('pageTitle').textContent = '♥ Дуртай Зохиолууд';
+  }
+  renderStories();
+}
+
+// ── FILTER ──
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderStories();
+}
+
+// ── VIEW ──
+function setView(v, el) {
+  currentView = v;
+  document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const container = document.getElementById('storyContainer');
+  container.className = v === 'grid' ? 'story-grid' : 'story-list';
+  renderStories();
+}
+
+// ── RENDER ──
+function renderStories() {
+  let data = [...stories];
+  if (currentPage === 'favorites') {
+    data = data.filter(s => favorites.includes(s.id));
+  } else if (currentFilter !== 'all') {
+    data = data.filter(s => s.genre === currentFilter);
+  }
+
+  const container = document.getElementById('storyContainer');
+  const count = document.getElementById('storyCount');
+  count.textContent = `${data.length} зохиол`;
+
+  if (data.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">${currentPage === 'favorites' ? '♥' : '📖'}</div>
+        <div class="empty-title">${currentPage === 'favorites' ? 'Дуртай зохиол алга' : 'Зохиол алга байна'}</div>
+        <div class="empty-sub">${currentPage === 'favorites' ? 'Зохиолуудыг уншаад ♥ дарна уу' : '"Зохиол нэмэх" товч дарж эхэлнэ үү'}</div>
+      </div>`;
+    return;
+  }
+
+  if (currentView === 'grid') {
+    container.innerHTML = data.map(s => gridCard(s)).join('');
+  } else {
+    container.innerHTML = data.map(s => listItem(s)).join('');
+  }
+}
+
+function starHtml(storyId, cls, size) {
+  const r = ratings[storyId] || 0;
+  return [1,2,3,4,5].map(i => 
+    `<span class="${cls} ${i <= r ? 'filled' : ''}" onclick="event.stopPropagation();rateStory('${storyId}',${i})">${i <= r ? '★' : '☆'}</span>`
+  ).join('');
+}
+
+function gridCard(s) {
+  const isFav = favorites.includes(s.id);
+  return `
+    <div class="story-card" onclick="openReadModal('${s.id}')">
+      <div class="story-poster">
+        ${s.genre ? `<div class="story-genre-tag">${s.genre}</div>` : ''}
+        ${s.poster 
+          ? `<img src="${s.poster}" alt="${s.title}" loading="lazy">`
+          : `<div class="poster-placeholder">${genreEmoji(s.genre)}</div>`}
+        <div class="poster-overlay"><span class="overlay-read">Унших</span></div>
+        <button class="poster-fav ${isFav?'active':''}" onclick="event.stopPropagation();toggleFav('${s.id}')">${isFav?'♥':'♡'}</button>
+      </div>
+      <div class="story-name">${s.title}</div>
+      <div class="story-stars">${starHtml(s.id,'star',12)}</div>
+    </div>`;
+}
+
+function listItem(s) {
+  const isFav = favorites.includes(s.id);
+  return `
+    <div class="story-list-item" onclick="openReadModal('${s.id}')">
+      <div class="list-thumb">
+        ${s.poster 
+          ? `<img src="${s.poster}" alt="${s.title}">`
+          : `<div class="list-thumb-ph">${genreEmoji(s.genre)}</div>`}
+      </div>
+      <div class="list-info">
+        <div class="list-genre">${s.genre || 'Зохиол'}</div>
+        <div class="list-title">${s.title}</div>
+        <div class="list-synopsis">${s.synopsis}</div>
+        <div class="list-stars">${starHtml(s.id,'list-star',13)}</div>
+      </div>
+      <button class="list-fav ${isFav?'active':''}" onclick="event.stopPropagation();toggleFav('${s.id}')">${isFav?'♥':'♡'}</button>
+    </div>`;
+}
+
+function genreEmoji(g) {
+  const m = {'роман':'📚','богино өгүүллэг':'📝','яруу найраг':'🌸','уран зөгнөл':'🌌','тууль':'⚔️','түүхэн':'🏛️','хайр дурлал':'💕','триллер':'🔪'};
+  return m[g] || '✍️';
+}
+
+// ── FAVORITES ──
+function toggleFav(id) {
+  if (favorites.includes(id)) {
+    favorites = favorites.filter(f => f !== id);
+    showToast('Дуртай жагсаалтаас хасагдлаа');
+  } else {
+    favorites.push(id);
+    showToast('♥ Дуртай жагсаалтад нэмэгдлээ');
+  }
+  save();
+  updateFavCount();
+  renderStories();
+}
+
+function updateFavCount() {
+  document.getElementById('favCount').textContent = favorites.length;
+}
+
+// ── RATING ──
+function rateStory(id, stars) {
+  ratings[id] = stars;
+  save();
+  renderStories();
+}
+
+// ── ADD MODAL ──
+function openAddModal() {
+  document.getElementById('addModalBackdrop').classList.add('open');
+}
+
+function closeAddModal() {
+  document.getElementById('addModalBackdrop').classList.remove('open');
+}
+
+function handleBackdropClick(e, id) {
+  if (e.target.id === id) {
+    document.getElementById(id).classList.remove('open');
+  }
+}
+
+function handlePosterUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    pendingPosterData = ev.target.result;
+    showPosterPreview(pendingPosterData);
+  };
+  reader.readAsDataURL(file);
+}
+
+function handlePosterUrl(url) {
+  if (url.trim()) {
+    pendingPosterData = url.trim();
+    showPosterPreview(pendingPosterData);
+  }
+}
+
+function showPosterPreview(src) {
+  const p = document.getElementById('posterPreview');
+  p.innerHTML = `<img src="${src}" alt="preview" style="object-fit:cover">`;
+}
+
+function submitStory() {
+  const title = document.getElementById('storyTitle').value.trim();
+  const genre = document.getElementById('storyGenre').value;
+  const synopsis = document.getElementById('storySynopsis').value.trim();
+  const content = document.getElementById('storyContent').value.trim();
+
+  if (!title || !genre || !synopsis || !content) {
+    showToast('⚠ Бүх талбарыг бөглөнө үү!');
+    return;
+  }
+
+  const story = {
+    id: Date.now().toString(),
+    title,
+    genre,
+    synopsis,
+    content,
+    poster: pendingPosterData || null,
+    date: new Date().toLocaleDateString('mn-MN')
+  };
+
+  stories.unshift(story);
+  save();
+
+  // reset
+  document.getElementById('storyTitle').value = '';
+  document.getElementById('storyGenre').value = '';
+  document.getElementById('storySynopsis').value = '';
+  document.getElementById('storyContent').value = '';
+  document.getElementById('posterUrlInput').value = '';
+  document.getElementById('posterFileInput').value = '';
+  document.getElementById('posterPreview').innerHTML = `<span class="upload-icon">🖼</span><span>Зураг оруулах дарна уу</span>`;
+  pendingPosterData = null;
+
+  closeAddModal();
+  showPage('home');
+  showToast('✦ Зохиол амжилттай нийтлэгдлээ!');
+}
+
+// ── READ MODAL ──
+function openReadModal(id) {
+  const s = stories.find(x => x.id === id);
+  if (!s) return;
+
+  const isFav = favorites.includes(id);
+  const r = ratings[id] || 0;
+
+  // hero
+  document.getElementById('readHero').innerHTML = `
+    ${s.poster 
+      ? `<img class="read-hero-img" src="${s.poster}" alt="${s.title}">`
+      : `<div class="read-hero-placeholder">${genreEmoji(s.genre)}</div>`}
+    <div class="read-hero-overlay">
+      <div class="read-poster-thumb">
+        ${s.poster 
+          ? `<img src="${s.poster}" alt="${s.title}">`
+          : `<div class="read-poster-thumb-placeholder">${genreEmoji(s.genre)}</div>`}
+      </div>
+      <div class="read-meta">
+        <div class="read-genre-pill">${s.genre || 'Зохиол'}</div>
+        <div class="read-title">${s.title}</div>
+        <div class="read-actions">
+          <button class="read-fav-btn ${isFav?'active':''}" onclick="toggleFav('${id}');updateReadFavBtn('${id}')">
+            ${isFav?'♥ Дуртай':'♡ Дуртай нэмэх'}
+          </button>
+          <div class="read-stars">
+            ${[1,2,3,4,5].map(i => 
+              `<span class="read-star ${i<=r?'filled':''}" onclick="rateStory('${id}',${i});updateReadStars('${id}')">${i<=r?'★':'☆'}</span>`
+            ).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('readSynopsisText').textContent = s.synopsis;
+  document.getElementById('readContent').textContent = s.content;
+  document.getElementById('readModalBackdrop').classList.add('open');
+  document.getElementById('readModal').scrollTop = 0;
+}
+
+function updateReadFavBtn(id) {
+  const isFav = favorites.includes(id);
+  const btn = document.querySelector('.read-fav-btn');
+  if (btn) {
+    btn.className = `read-fav-btn${isFav?' active':''}`;
+    btn.textContent = isFav ? '♥ Дуртай' : '♡ Дуртай нэмэх';
+  }
+}
+
+function updateReadStars(id) {
+  const r = ratings[id] || 0;
+  document.querySelectorAll('.read-star').forEach((s, i) => {
+    s.className = `read-star${i < r ? ' filled' : ''}`;
+    s.textContent = i < r ? '★' : '☆';
+  });
+}
+
+function closeReadModal() {
+  document.getElementById('readModalBackdrop').classList.remove('open');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── ESC KEY ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeAddModal();
+    closeReadModal();
+  }
+});
+
+init();
+</script>
+</body>
+</html>
